@@ -21,5 +21,10 @@
         <DarkModeToggle />
       </div>
     </div>
+
+    <!-- Tijdelijk: kerstverlichting -->
+    <div class="relative h-0">
+      <ChristmasLights />
+    </div>
   </header>
 </template>

@@ -305,7 +305,7 @@ onBeforeUnmount(() => {
           </p>
         </div>
 
-        <header class="text-h6">
+        <header class="text-h6 pt-6">
           <div class="text-center">
             <h3 class="text-[32px]! text-[#492D7B]! uppercase dark:text-white!">
               Room: {{ roomId }}
