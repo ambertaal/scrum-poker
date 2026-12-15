@@ -13,7 +13,7 @@ export const roleText = {
   spectator: {
     label: 'Spectator',
     description:
-      "You watch along and see the results, but you don't vote. You can switch later.",
+      "You watch along and see the results, but you don't estimate. You can switch later.",
   },
 } as const satisfies Record<PlayerRole, RoleText>
 

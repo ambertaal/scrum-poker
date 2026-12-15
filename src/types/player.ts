@@ -7,7 +7,7 @@ export const PLAYER_ROLES = ['player', 'spectator'] as const
 /**
  * Role of a participant.
  * - player: picks a card and counts towards the result
- * - spectator: watches along, never votes and never counts
+ * - spectator: watches along, never estimates and never counts
  */
 export type PlayerRole = (typeof PLAYER_ROLES)[number]
 

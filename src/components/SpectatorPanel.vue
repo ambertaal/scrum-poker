@@ -23,7 +23,7 @@ const emit = defineEmits<{ (e: "join"): void }>();
         You're watching as a spectator
       </h2>
       <p class="mt-1 text-[#4A3D63] dark:text-white/85">
-        You see everyone's results, but you don't vote. Join as a player to
+        You see everyone's results, but you don't estimate. Join as a player to
         pick a card.
       </p>
     </div>
