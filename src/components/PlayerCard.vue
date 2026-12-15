@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Card, CardContent } from "@/components/ui/card";
-import { User, Trash2, LucideMessageCircleQuestionMark } from "@lucide/vue";
+import { Check, Trash2, LucideMessageCircleQuestionMark } from "@lucide/vue";
 import {
   Popover,
   PopoverTrigger,
@@ -32,6 +32,9 @@ const {
 }>();
 
 const isMe = computed(() => isMeProp || playerName === myName);
+
+/** Player has picked a card (shown on the closed card as a check). */
+const hasEstimated = computed(() => !!estimate);
 
 const emit = defineEmits<{
   (e: "removed", playerId: UUID): void;
@@ -68,22 +71,25 @@ const handleRemoveClick = async () => {
           >
             <!-- Front -->
             <Card
-              class="absolute inset-0 grid place-items-center rounded-lg border-0 bg-[#EDE9F2] [backface-visibility:hidden] dark:bg-white"
+              data-testid="card-front"
+              class="absolute inset-0 grid place-items-center rounded-lg border-0 transition-colors [backface-visibility:hidden]"
+              :class="hasEstimated ? 'bg-[#7C5FC0]' : 'bg-[#EDE9F2] dark:bg-white'"
             >
               <CardContent
                 class="flex h-full w-full items-center justify-center p-0"
               >
                 <span
-                  v-if="!estimate"
+                  v-if="!hasEstimated"
                   class="text-2xl"
                   :class="isMe ? 'text-[#b45f12]' : 'text-[#492D7B]'"
                 >
                   <LucideMessageCircleQuestionMark
-                    :class="isMe ? 'text-[#b45f12]' : 'text-[#94a3b8]'"
+                    :class="isMe ? 'text-[#b45f12]' : 'text-[#64748b]'"
                   />
                 </span>
-                <span v-else class="text-2xl">
-                  <User :class="isMe ? 'text-[#b45f12]' : 'text-[#492D7B]'" />
+                <span v-else class="text-2xl" data-testid="estimated-check">
+                  <Check class="size-8 text-white" :stroke-width="3" />
+                  <span class="sr-only">{{ playerName }} has picked a card</span>
                 </span>
               </CardContent>
             </Card>

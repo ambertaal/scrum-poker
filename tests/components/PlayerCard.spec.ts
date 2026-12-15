@@ -111,4 +111,22 @@ describe("PlayerCard component", () => {
     expect(backEstimateSpan).toBeTruthy();
     expect(backEstimateSpan!.text()).toBe("-");
   });
+
+  test("no estimate → front is light and shows no check", () => {
+    wrapper = mountPlayerCard({ estimate: null });
+
+    const front = wrapper.find('[data-testid="card-front"]');
+    expect(front.classes()).toContain("bg-[#EDE9F2]");
+    expect(front.classes()).not.toContain("bg-[#7C5FC0]");
+    expect(wrapper.find('[data-testid="estimated-check"]').exists()).toBe(false);
+  });
+
+  test("has estimated → front is #7C5FC0 and shows a check", () => {
+    wrapper = mountPlayerCard({ estimate: "5" as EstimateOption });
+
+    const front = wrapper.find('[data-testid="card-front"]');
+    expect(front.classes()).toContain("bg-[#7C5FC0]");
+    expect(wrapper.find('[data-testid="estimated-check"]').exists()).toBe(true);
+    expect(wrapper.text()).toContain("Amber has picked a card");
+  });
 });
