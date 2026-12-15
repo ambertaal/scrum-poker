@@ -2,8 +2,8 @@ import { describe, it, expect } from 'vitest'
 import type { PlayerEstimate, UUID } from '@/types/player'
 import {
   getRole,
+  getPlayers,
   getSpectators,
-  getVoters,
   mapRoomPlayers,
 } from '@/utils/getRoomPlayers'
 import { getEstimateCounts, shouldShowConfetti } from '@/utils/getEstimateCounts'
@@ -37,9 +37,9 @@ describe('roles', () => {
     ])
   })
 
-  it('splits voters and spectators', () => {
+  it('splits players and spectators', () => {
     const all = [p(1), p(2, { role: 'spectator' }), p(3, { role: 'player' })]
-    expect(getVoters(all).map((x) => x.name)).toEqual(['P1', 'P3'])
+    expect(getPlayers(all).map((x) => x.name)).toEqual(['P1', 'P3'])
     expect(getSpectators(all).map((x) => x.name)).toEqual(['P2'])
   })
 
@@ -51,7 +51,7 @@ describe('roles', () => {
     expect(counts['5']).toBe(1)
   })
 
-  it('a spectator without a vote never blocks "everyone has voted"', () => {
+  it('a spectator without an estimate never blocks "everyone has estimated"', () => {
     const players = [
       p(1, { estimate: '3' }),
       p(2, { estimate: '3' }),
@@ -63,6 +63,6 @@ describe('roles', () => {
   it('a room with only spectators never triggers results', () => {
     const players = [p(1, { role: 'spectator' }), p(2, { role: 'spectator' })]
     expect(shouldShowConfetti(players, true)).toBe(false)
-    expect(getVoters(players)).toEqual([])
+    expect(getPlayers(players)).toEqual([])
   })
 })

@@ -1,5 +1,5 @@
 import type { EstimateOption } from "@/types/estimates";
-import { isVoter, type PlayerEstimate } from "@/utils/getRoomPlayers";
+import { isPlayer, type PlayerEstimate } from "@/utils/getRoomPlayers";
 import { isNonNull } from "@/lib/utils";
 
 /**
@@ -7,7 +7,7 @@ import { isNonNull } from "@/lib/utils";
  * Spectators never count.
  */
 export const getEstimateCounts = (
-  players: Readonly<PlayerEstimate>[],
+  participants: Readonly<PlayerEstimate>[],
   options: readonly EstimateOption[]
 ): Record<EstimateOption, number> => {
   const counts = {} as Record<EstimateOption, number>;
@@ -16,7 +16,7 @@ export const getEstimateCounts = (
     counts[option] = 0;
   });
 
-  players.filter(isVoter).forEach((player) => {
+  participants.filter(isPlayer).forEach((player) => {
     if (
       player.estimate != null &&
       Object.prototype.hasOwnProperty.call(counts, player.estimate)
@@ -36,18 +36,18 @@ export const getEstimateCounts = (
  * - all estimates are the same
  */
 export const shouldShowConfetti =(
-  players: Readonly<PlayerEstimate>[],
+  participants: Readonly<PlayerEstimate>[],
   revealEstimates: boolean
 ): boolean => {
   if (!revealEstimates) return false;
 
-  const voters = players.filter(isVoter);
-  const estimates = voters
+  const players = participants.filter(isPlayer);
+  const estimates = players
     .map((player) => player.estimate)
     .filter(isNonNull);
 
-  const hasAtLeastTwoPlayers = voters.length >= 2;
-  const everyoneHasEstimated = estimates.length === voters.length;
+  const hasAtLeastTwoPlayers = players.length >= 2;
+  const everyoneHasEstimated = estimates.length === players.length;
   const uniqueEstimates = new Set(estimates);
 
   return (

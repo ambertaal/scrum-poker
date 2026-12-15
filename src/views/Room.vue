@@ -14,8 +14,8 @@ import SpectatorPanel from "@/components/SpectatorPanel.vue";
 import { ESTIMATE_OPTIONS, type EstimateOption } from "@/types/estimates";
 import type { PlayerRole } from "@/types/player";
 import {
+  getPlayers,
   getSpectators,
-  getVoters,
   mapRoomPlayers,
   type PlayerEstimate
 } from "@/utils/getRoomPlayers";
@@ -50,15 +50,15 @@ const roomId = (route.params as { roomId: string }).roomId;
 const roomPlayerIds = ref<UUID[]>([]);
 const allPlayers = ref<Record<string, PlayerEstimate>>({});
 
-const players = computed<PlayerEstimate[]>(() =>
+const participants = computed<PlayerEstimate[]>(() =>
   mapRoomPlayers(roomPlayerIds.value, allPlayers.value)
 );
 
-/** Participants that vote; spectators never appear as a card. */
-const voters = computed(() => getVoters(players.value));
-const spectators = computed(() => getSpectators(players.value));
+/** Participants with role "player"; spectators never appear as a card. */
+const players = computed(() => getPlayers(participants.value));
+const spectators = computed(() => getSpectators(participants.value));
 
-const me = computed(() => players.value.find((p) => p.id === userId.value));
+const me = computed(() => participants.value.find((p) => p.id === userId.value));
 
 /** Role from the database once we're in the room, else the stored preference. */
 const myRole = computed<PlayerRole>(() => me.value?.role ?? storedRole.value);
@@ -82,11 +82,11 @@ let statusTimeout: ReturnType<typeof setTimeout> | null = null;
 const estimateOptions = ESTIMATE_OPTIONS;
 
 const hasEstimates = computed(() =>
-  voters.value.some((p) => p.estimate != null)
+  players.value.some((p) => p.estimate != null)
 );
 
 const estimateCounts = computed<Record<EstimateOption, number>>(() =>
-  getEstimateCounts(voters.value, estimateOptions)
+  getEstimateCounts(players.value, estimateOptions)
 );
 
 const isInRoom = computed(() => {
@@ -130,7 +130,7 @@ const castEstimate = async (estimate: EstimateOption) => {
     return;
   }
 
-  // Spectators don't vote
+  // Spectators don't estimate
   if (isSpectator.value) return;
 
   justJoinedAsPlayer.value = false;
@@ -213,8 +213,8 @@ watch(
 );
 
 // Confetti logic: show when revealed + all player estimates match
-watch([players, revealEstimates], ([newPlayers, shouldRevealEstimates]) => {
-  showConfetti.value = shouldShowConfetti(newPlayers, shouldRevealEstimates);
+watch([participants, revealEstimates], ([newParticipants, shouldRevealEstimates]) => {
+  showConfetti.value = shouldShowConfetti(newParticipants, shouldRevealEstimates);
 });
 
 // Hide confetti after 4 seconds
@@ -344,7 +344,7 @@ onBeforeUnmount(() => {
           class="mt-12 mb-10 flex flex-wrap items-start justify-center gap-4"
         >
           <PlayerCard
-            v-for="player in voters"
+            v-for="player in players"
             :key="player.id"
             :estimate="player.estimate ?? null"
             :playerName="player.name"

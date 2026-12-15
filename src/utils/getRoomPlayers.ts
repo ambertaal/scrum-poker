@@ -8,8 +8,8 @@ export type { PlayerEstimate, PlayersById };
 export const getRole = (player: Pick<PlayerEstimate, "role">): PlayerRole =>
   isPlayerRole(player.role) ? player.role : DEFAULT_ROLE;
 
-/** True when the participant votes (and counts towards results). */
-export const isVoter = (player: Pick<PlayerEstimate, "role">): boolean =>
+/** True when the participant is a player: picks a card and counts towards results. */
+export const isPlayer = (player: Pick<PlayerEstimate, "role">): boolean =>
   getRole(player) === "player";
 
 /**
@@ -38,11 +38,13 @@ export const mapRoomPlayers = (
     .filter(isNonNull);
 }
 
-/** Only the participants that vote. */
-export const getVoters = (players: readonly PlayerEstimate[]): PlayerEstimate[] =>
-  players.filter(isVoter);
+/** Only the participants with role "player". */
+export const getPlayers = (
+  participants: readonly PlayerEstimate[]
+): PlayerEstimate[] => participants.filter(isPlayer);
 
 /** Only the participants that watch. */
 export const getSpectators = (
-  players: readonly PlayerEstimate[]
-): PlayerEstimate[] => players.filter((player) => !isVoter(player));
+  participants: readonly PlayerEstimate[]
+): PlayerEstimate[] =>
+  participants.filter((participant) => !isPlayer(participant));
