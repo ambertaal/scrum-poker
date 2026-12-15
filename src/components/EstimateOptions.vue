@@ -13,10 +13,8 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useBreakpoints, breakpointsTailwind } from "@vueuse/core";
 import type { EstimateOption } from "@/types/estimates";
 
-const { options, counts, reveal, myChoice } = defineProps<{
+const { options, myChoice } = defineProps<{
   options: readonly EstimateOption[];
-  counts?: Record<EstimateOption, number>;
-  reveal: boolean;
   myChoice?: EstimateOption | null;
 }>();
 
@@ -103,13 +101,6 @@ const arrow = computed(() => (isMobile.value ? "👇" : "👉"));
                   </TooltipContent>
                 </TooltipPortal>
               </TooltipRoot>
-
-              <div
-                v-if="reveal && (counts?.[option] ?? 0) > 0"
-                class="mt-1 text-center text-sm text-[#492D7B] dark:text-white"
-              >
-                {{ counts?.[option] }}x
-              </div>
             </div>
           </div>
         </TooltipProvider>

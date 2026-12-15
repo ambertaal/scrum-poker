@@ -411,10 +411,8 @@ onBeforeUnmount(() => {
 
         <EstimateOptions
           v-else
-          :counts="estimateCounts"
           :my-choice="myChoice"
           :options="estimateOptions"
-          :reveal="revealEstimates"
           @select="castEstimate"
         />
       </section>

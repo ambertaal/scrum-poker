@@ -6,8 +6,6 @@ import type { EstimateOption } from "@/types/estimates";
 
 interface EstimateOptionsProps {
   options: readonly EstimateOption[]
-  counts?: Record<EstimateOption, number>
-  reveal: boolean
   myChoice?: EstimateOption | null
 }
 
@@ -30,7 +28,6 @@ describe('EstimateOptions', () => {
 
   const defaultProps: EstimateOptionsProps = {
     options: ['?', '☕', '0', '0.5', '1', '2', '3', '5', '8', '13', '20', '40', '100'],
-    reveal: false,
   }
 
   const mountEstimateOptions = (props: Partial<EstimateOptionsProps> = {}) => {
