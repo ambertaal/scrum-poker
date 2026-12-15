@@ -48,3 +48,26 @@ export const getSpectators = (
   participants: readonly PlayerEstimate[]
 ): PlayerEstimate[] =>
   participants.filter((participant) => !isPlayer(participant));
+
+/** How many players have picked a card, out of all players. */
+export const getEstimateProgress = (
+  participants: readonly PlayerEstimate[]
+): { estimated: number; total: number } => {
+  const players = getPlayers(participants);
+  return {
+    estimated: players.filter((p) => p.estimate != null).length,
+    total: players.length
+  };
+};
+
+/** e.g. "5 of 6 players have picked a card" (singular-aware). */
+export const formatEstimateProgress = ({
+  estimated,
+  total
+}: {
+  estimated: number;
+  total: number;
+}): string =>
+  `${estimated} of ${total} ${total === 1 ? "player" : "players"} ${
+    estimated === 1 || total === 1 ? "has" : "have"
+  } picked a card`;

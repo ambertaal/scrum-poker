@@ -14,6 +14,8 @@ import SpectatorPanel from "@/components/SpectatorPanel.vue";
 import { ESTIMATE_OPTIONS, type EstimateOption } from "@/types/estimates";
 import type { PlayerRole } from "@/types/player";
 import {
+  formatEstimateProgress,
+  getEstimateProgress,
   getPlayers,
   getSpectators,
   mapRoomPlayers,
@@ -83,6 +85,10 @@ const estimateOptions = ESTIMATE_OPTIONS;
 
 const hasEstimates = computed(() =>
   players.value.some((p) => p.estimate != null)
+);
+
+const estimateProgressText = computed(() =>
+  formatEstimateProgress(getEstimateProgress(players.value))
 );
 
 const estimateCounts = computed<Record<EstimateOption, number>>(() =>
@@ -384,6 +390,15 @@ onBeforeUnmount(() => {
             {{ revealEstimates ? "Hide Cards" : "Reveal Cards" }}
           </Button>
         </div>
+
+        <p
+          v-if="!revealEstimates && players.length > 0"
+          aria-live="polite"
+          data-testid="estimate-progress"
+          class="mt-4 mb-10 text-center text-sm font-medium text-[#492D7B] dark:text-white"
+        >
+          {{ estimateProgressText }}
+        </p>
 
         <SpectatorPanel v-if="isSpectator && isInRoom" @join="joinAsPlayer" />
 
