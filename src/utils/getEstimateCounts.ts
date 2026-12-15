@@ -56,3 +56,18 @@ export const shouldShowConfetti =(
     uniqueEstimates.size === 1
   );
 }
+
+export type EstimateTally = { estimate: EstimateOption; count: number };
+
+/**
+ * Estimates that were given at least once, most given first.
+ * Ties keep the card order of `options`.
+ */
+export const getSortedEstimateTally = (
+  counts: Partial<Record<EstimateOption, number>>,
+  options: readonly EstimateOption[]
+): EstimateTally[] =>
+  options
+    .map((estimate) => ({ estimate, count: counts[estimate] ?? 0 }))
+    .filter(({ count }) => count > 0)
+    .sort((a, b) => b.count - a.count);

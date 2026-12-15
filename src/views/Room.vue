@@ -391,6 +391,13 @@ onBeforeUnmount(() => {
           </Button>
         </div>
 
+        <EstimateSummary
+          v-if="revealEstimates"
+          :counts="estimateCounts"
+          :options="estimateOptions"
+          :my-choice="myChoice"
+        />
+
         <p
           v-if="!revealEstimates && players.length > 0"
           aria-live="polite"
