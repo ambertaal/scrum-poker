@@ -51,17 +51,46 @@ export const shouldShowConfetti = (
   return estimates.length >= 2 && new Set(estimates).size === 1;
 };
 
-export type EstimateTally = { estimate: EstimateOption; count: number };
+export type EstimateTally = {
+  estimate: EstimateOption;
+  count: number;
+  /** Names of the players who picked this estimate, in room order. */
+  names: string[];
+};
+
+/** Special cards come first, in this order; numeric cards follow, low to high. */
+const SPECIAL_ORDER: readonly EstimateOption[] = ["☕", "?"];
+
+const compareEstimates = (a: EstimateOption, b: EstimateOption): number => {
+  const specialA = SPECIAL_ORDER.indexOf(a);
+  const specialB = SPECIAL_ORDER.indexOf(b);
+  if (specialA !== -1 || specialB !== -1) {
+    if (specialA === -1) return 1;
+    if (specialB === -1) return -1;
+    return specialA - specialB;
+  }
+  return parseFloat(a) - parseFloat(b);
+};
 
 /**
- * Estimates that were given at least once, most given first.
- * Ties keep the card order of `options`.
+ * Estimates that were given at least once, with who gave them.
+ * Order: ☕, ?, then numeric estimates from low to high.
+ * Spectators never count.
  */
-export const getSortedEstimateTally = (
-  counts: Partial<Record<EstimateOption, number>>,
+export const getEstimateTally = (
+  participants: readonly Readonly<PlayerEstimate>[],
   options: readonly EstimateOption[]
-): EstimateTally[] =>
-  options
-    .map((estimate) => ({ estimate, count: counts[estimate] ?? 0 }))
-    .filter(({ count }) => count > 0)
-    .sort((a, b) => b.count - a.count);
+): EstimateTally[] => {
+  const namesByEstimate = new Map<EstimateOption, string[]>();
+
+  participants.filter(isPlayer).forEach(({ estimate, name }) => {
+    if (estimate == null || !options.includes(estimate)) return;
+    const names = namesByEstimate.get(estimate) ?? [];
+    names.push(name);
+    namesByEstimate.set(estimate, names);
+  });
+
+  return [...namesByEstimate.entries()]
+    .map(([estimate, names]) => ({ estimate, count: names.length, names }))
+    .sort((a, b) => compareEstimates(a.estimate, b.estimate));
+};

@@ -14,17 +14,12 @@ import SpectatorPanel from "@/components/SpectatorPanel.vue";
 import { ESTIMATE_OPTIONS, type EstimateOption } from "@/types/estimates";
 import type { PlayerRole } from "@/types/player";
 import {
-  formatEstimateProgress,
-  getEstimateProgress,
   getPlayers,
   getSpectators,
   mapRoomPlayers,
   type PlayerEstimate
 } from "@/utils/getRoomPlayers";
-import {
-  getEstimateCounts,
-  shouldShowConfetti
-} from "@/utils/getEstimateCounts";
+import { shouldShowConfetti } from "@/utils/getEstimateCounts";
 import {
   savePlayer,
   setPlayerEstimate,
@@ -87,14 +82,6 @@ const estimateOptions = ESTIMATE_OPTIONS;
 
 const hasEstimates = computed(() =>
   players.value.some((p) => p.estimate != null)
-);
-
-const estimateProgressText = computed(() =>
-  formatEstimateProgress(getEstimateProgress(players.value))
-);
-
-const estimateCounts = computed<Record<EstimateOption, number>>(() =>
-  getEstimateCounts(players.value, estimateOptions)
 );
 
 const isInRoom = computed(() => {
@@ -379,6 +366,15 @@ onBeforeUnmount(() => {
           </PlayerCard>
         </div>
 
+        <!-- Status before reveal, results after: same spot so the buttons stay put -->
+        <EstimateStatus
+          v-if="players.length > 0"
+          :players="players"
+          :reveal="revealEstimates"
+          :options="estimateOptions"
+          :my-choice="myChoice"
+        />
+
         <div
           class="mb-10 flex flex-wrap justify-center gap-4 max-sm:grid max-sm:grid-cols-2"
         >
@@ -398,22 +394,6 @@ onBeforeUnmount(() => {
             {{ revealEstimates ? "Hide Cards" : "Reveal Cards" }}
           </Button>
         </div>
-
-        <EstimateSummary
-          v-if="revealEstimates"
-          :counts="estimateCounts"
-          :options="estimateOptions"
-          :my-choice="myChoice"
-        />
-
-        <p
-          v-if="!revealEstimates && players.length > 0"
-          aria-live="polite"
-          data-testid="estimate-progress"
-          class="mt-4 mb-10 text-center text-sm font-medium text-[#492D7B] dark:text-white"
-        >
-          {{ estimateProgressText }}
-        </p>
 
         <SpectatorPanel v-if="isSpectator && isInRoom" @join="joinAsPlayer" />
 

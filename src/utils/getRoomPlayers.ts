@@ -57,7 +57,7 @@ export const getSpectators = (
 /** How many players have picked a card, out of all players. */
 export const getEstimateProgress = (
   participants: readonly PlayerEstimate[]
-): { estimated: number; total: number } => {
+): EstimateProgress => {
   const players = getPlayers(participants);
   return {
     estimated: players.filter((p) => p.estimate != null).length,
@@ -65,14 +65,22 @@ export const getEstimateProgress = (
   };
 };
 
-/** e.g. "5 of 6 players have picked a card" (singular-aware). */
-export const formatEstimateProgress = ({
+export type EstimateProgress = { estimated: number; total: number };
+
+const playersOf = ({ estimated, total }: EstimateProgress): string =>
+  `${estimated} of ${total} ${total === 1 ? "player" : "players"}`;
+
+/** Before reveal, e.g. "4 of 10 players picked a card". */
+export const formatPickedProgress = (progress: EstimateProgress): string =>
+  `${playersOf(progress)} picked a card`;
+
+/** After reveal, e.g. "4 of 10 players estimated". */
+export const formatEstimatedProgress = (progress: EstimateProgress): string =>
+  `${playersOf(progress)} estimated`;
+
+/** Share of players that picked a card, 0–100; 0 for an empty room. */
+export const getProgressPercent = ({
   estimated,
   total
-}: {
-  estimated: number;
-  total: number;
-}): string =>
-  `${estimated} of ${total} ${total === 1 ? "player" : "players"} ${
-    estimated === 1 || total === 1 ? "has" : "have"
-  } picked a card`;
+}: EstimateProgress): number =>
+  total > 0 ? Math.min(100, Math.max(0, (estimated / total) * 100)) : 0;

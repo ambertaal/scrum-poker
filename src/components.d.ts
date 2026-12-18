@@ -37,6 +37,7 @@ declare module 'vue' {
     DialogTitle: typeof import('./components/ui/dialog/DialogTitle.vue')['default']
     DialogTrigger: typeof import('./components/ui/dialog/DialogTrigger.vue')['default']
     EstimateOptions: typeof import('./components/EstimateOptions.vue')['default']
+    EstimateStatus: typeof import('./components/EstimateStatus.vue')['default']
     EstimateSummary: typeof import('./components/EstimateSummary.vue')['default']
     Footer: typeof import('./components/Footer.vue')['default']
     Header: typeof import('./components/Header.vue')['default']
