@@ -27,21 +27,7 @@ describe("EstimateOptions", () => {
   let wrapper: VueWrapper<EstimateOptionsComponent>;
 
   const defaultProps: EstimateOptionsProps = {
-    options: [
-      "?",
-      "☕",
-      "0",
-      "0.5",
-      "1",
-      "2",
-      "3",
-      "5",
-      "8",
-      "13",
-      "20",
-      "40",
-      "100"
-    ]
+    options: ["?", "☕", "0", "1", "2", "3", "5", "8", "13", "20", "40", "100"]
   };
 
   const mountEstimateOptions = (props: Partial<EstimateOptionsProps> = {}) => {
