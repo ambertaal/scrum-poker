@@ -17,6 +17,7 @@ interface PlayerCardProps {
   estimate?: EstimateOption | null;
   reveal: boolean;
   myName: string;
+  isMe?: boolean;
 }
 
 type PlayerCardComponent = ComponentPublicInstance<PlayerCardProps>;
@@ -62,17 +63,23 @@ describe("PlayerCard component", () => {
     expect(wrapper.text()).toContain("Amber");
   });
 
-  test("estimate is null and reveal is false → shows question icon and back renders '-'", () => {
+  test("no estimate, not revealed → dashed card, named 'no card picked yet'", () => {
     wrapper = mountPlayerCard({ estimate: null, reveal: false });
 
-    // Don’t assert SVG counts: both User and QuestionMark are SVGs.
-    // Instead assert the back-face text is "-"
-    const backEstimateSpan = wrapper
-      .findAll("span")
-      .find((s) => s.classes().includes("tracking-wide"));
+    expect(wrapper.find('[data-testid="empty-card"]').exists()).toBe(true);
+    expect(wrapper.find("button").attributes("aria-label")).toBe(
+      "Amber – no card picked yet"
+    );
+  });
 
-    expect(backEstimateSpan).toBeTruthy();
-    expect(backEstimateSpan!.text()).toBe("-");
+  test("no estimate, revealed → dashed back with a dimmed '–', named 'no estimate'", () => {
+    wrapper = mountPlayerCard({ estimate: null, reveal: true });
+
+    expect(wrapper.find('[data-testid="empty-estimate"]').text()).toBe("–");
+    expect(wrapper.find('[data-testid="empty-card"]').exists()).toBe(false);
+    expect(wrapper.find("button").attributes("aria-label")).toBe(
+      "Amber – no estimate"
+    );
   });
 
   test("estimate is set and reveal is false → shows estimate text in DOM (back)", () => {
@@ -109,29 +116,26 @@ describe("PlayerCard component", () => {
     expect(backEstimateSpan!.text()).toBe("8");
   });
 
-  test("estimate is empty string → back renders '-' (because estimate || '-')", () => {
-    wrapper = mountPlayerCard({
-      estimate: "" as unknown as EstimateOption,
-      reveal: true
-    });
-
-    const backEstimateSpan = wrapper
-      .findAll("span")
-      .find((s) => s.classes().includes("tracking-wide"));
-
-    expect(backEstimateSpan).toBeTruthy();
-    expect(backEstimateSpan!.text()).toBe("-");
-  });
-
-  test("no estimate → front is light and shows no check", () => {
+  test("no estimate → front is dashed and transparent, shows no check", () => {
     wrapper = mountPlayerCard({ estimate: null });
 
     const front = wrapper.find('[data-testid="card-front"]');
-    expect(front.classes()).toContain("bg-[#EDE9F2]");
+    expect(front.classes()).toContain("border-dashed");
+    expect(front.classes()).toContain("bg-transparent");
     expect(front.classes()).not.toContain("bg-[#7C5FC0]");
+    expect(front.classes()).toContain("border-[#492D7B]/45");
     expect(wrapper.find('[data-testid="estimated-check"]').exists()).toBe(
       false
     );
+  });
+
+  test("my own empty card gets an orange dashed border", () => {
+    wrapper = mountPlayerCard({ estimate: null, isMe: true });
+
+    const front = wrapper.find('[data-testid="card-front"]');
+    expect(front.classes()).toContain("border-dashed");
+    expect(front.classes()).toContain("border-[#b45f12]");
+    expect(front.classes()).toContain("dark:border-[#EC7F31]");
   });
 
   test("has estimated → front is #7C5FC0 and shows a check", () => {
@@ -141,5 +145,8 @@ describe("PlayerCard component", () => {
     expect(front.classes()).toContain("bg-[#7C5FC0]");
     expect(wrapper.find('[data-testid="estimated-check"]').exists()).toBe(true);
     expect(wrapper.text()).toContain("Amber has picked a card");
+    expect(wrapper.find("button").attributes("aria-label")).toBe(
+      "Options for Amber"
+    );
   });
 });

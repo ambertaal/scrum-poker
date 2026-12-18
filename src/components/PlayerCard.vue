@@ -15,6 +15,7 @@ const {
   playerId,
   roomId,
   playerName,
+  reveal,
   myName,
   isMe: isMeProp = false,
   highlight = false
@@ -35,6 +36,26 @@ const isMe = computed(() => isMeProp || playerName === myName);
 
 /** Player has picked a card (shown on the closed card as a check). */
 const hasEstimated = computed(() => !!estimate);
+
+/** Dashed, dimmed card for a player without a card (before and after reveal). */
+const emptyCardClass = computed(() =>
+  isMe.value
+    ? "border-2 border-dashed border-[#b45f12] bg-transparent dark:border-[#EC7F31]"
+    : "border-2 border-dashed border-[#492D7B]/45 bg-transparent dark:border-white/40"
+);
+
+const emptyIconClass = computed(() =>
+  isMe.value
+    ? "text-[#b45f12] dark:text-[#EC7F31]"
+    : "text-[#5E4A80] dark:text-white/70"
+);
+
+const buttonLabel = computed(() => {
+  if (hasEstimated.value) return `Options for ${playerName}`;
+  return reveal
+    ? `${playerName} – no estimate`
+    : `${playerName} – no card picked yet`;
+});
 
 const emit = defineEmits<{
   (e: "removed", playerId: UUID): void;
@@ -60,7 +81,7 @@ const handleRemoveClick = async () => {
         <button
           type="button"
           class="relative cursor-pointer rounded-lg [perspective:1000px] focus-visible:ring-[3px] focus-visible:ring-[#492D7B]/50 focus-visible:outline-none"
-          :aria-label="`Options for ${playerName}`"
+          :aria-label="buttonLabel"
         >
           <div
             class="relative h-35 w-25 rounded-lg transition-transform duration-500 ease-in-out will-change-transform [transform-style:preserve-3d]"
@@ -72,24 +93,26 @@ const handleRemoveClick = async () => {
             <!-- Front -->
             <Card
               data-testid="card-front"
-              class="absolute inset-0 grid place-items-center rounded-lg border-0 transition-colors [backface-visibility:hidden]"
-              :class="
-                hasEstimated ? 'bg-[#7C5FC0]' : 'bg-[#EDE9F2] dark:bg-white'
-              "
+              class="absolute inset-0 grid place-items-center rounded-lg shadow-none transition-colors [backface-visibility:hidden]"
+              :class="hasEstimated ? 'border-0 bg-[#7C5FC0]' : emptyCardClass"
             >
               <CardContent
                 class="flex h-full w-full items-center justify-center p-0"
               >
+                <!-- Hidden once revealed: the transparent front would otherwise show through the flipped card -->
                 <span
-                  v-if="!hasEstimated"
+                  v-if="!hasEstimated && !reveal"
+                  data-testid="empty-card"
                   class="text-2xl"
-                  :class="isMe ? 'text-[#b45f12]' : 'text-[#492D7B]'"
+                  :class="emptyIconClass"
                 >
-                  <LucideMessageCircleQuestionMark
-                    :class="isMe ? 'text-[#b45f12]' : 'text-[#64748b]'"
-                  />
+                  <LucideMessageCircleQuestionMark aria-hidden="true" />
                 </span>
-                <span v-else class="text-2xl" data-testid="estimated-check">
+                <span
+                  v-else-if="hasEstimated"
+                  class="text-2xl"
+                  data-testid="estimated-check"
+                >
                   <Check class="size-8 text-white" :stroke-width="3" />
                   <span class="sr-only"
                     >{{ playerName }} has picked a card</span
@@ -100,16 +123,31 @@ const handleRemoveClick = async () => {
 
             <!-- Back -->
             <Card
-              class="absolute inset-0 grid [transform:rotateY(180deg)] place-items-center rounded-lg border border-neutral-200 bg-white [backface-visibility:hidden]"
+              class="absolute inset-0 grid [transform:rotateY(180deg)] place-items-center rounded-lg [backface-visibility:hidden]"
+              :class="
+                hasEstimated
+                  ? 'border border-neutral-200 bg-white shadow-sm dark:shadow-none'
+                  : `${emptyCardClass} shadow-none`
+              "
             >
               <CardContent
                 class="flex h-full w-full items-center justify-center p-0"
               >
                 <span
+                  v-if="hasEstimated"
                   class="text-2xl font-semibold tracking-wide"
                   :class="isMe ? 'text-[#b45f12]' : 'text-[#492D7B]'"
                 >
-                  {{ estimate || "-" }}
+                  {{ estimate }}
+                </span>
+                <span
+                  v-else
+                  data-testid="empty-estimate"
+                  aria-hidden="true"
+                  class="text-2xl font-semibold"
+                  :class="emptyIconClass"
+                >
+                  –
                 </span>
               </CardContent>
             </Card>
@@ -133,11 +171,13 @@ const handleRemoveClick = async () => {
 
     <!-- Player name -->
     <span
-      class="mt-2 text-sm font-medium"
+      class="mt-2 max-w-25 text-center text-sm font-medium wrap-anywhere"
       :class="
         isMe
           ? 'text-[#b45f12] dark:text-[#EC7F31]'
-          : 'text-[#492D7B] dark:text-white'
+          : hasEstimated
+            ? 'text-[#492D7B] dark:text-white'
+            : 'text-[#5E4A80] dark:text-white/75'
       "
     >
       {{ playerName }}
