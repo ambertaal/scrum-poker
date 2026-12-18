@@ -220,7 +220,7 @@ watch(
   }
 );
 
-// Confetti logic: show when revealed + all player estimates match
+// Confetti logic: show when revealed + all given player estimates match
 watch(
   [participants, revealEstimates],
   ([newParticipants, shouldRevealEstimates]) => {

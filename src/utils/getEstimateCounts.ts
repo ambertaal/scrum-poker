@@ -31,9 +31,11 @@ export const getEstimateCounts = (
 /**
  * Confetti should show when:
  * - reveal is true
- * - at least 2 players (spectators excluded)
- * - every player has an estimate
- * - all estimates are the same
+ * - at least 2 players gave an estimate (spectators excluded)
+ * - all given estimates are the same
+ *
+ * Players who did not estimate don't block confetti: consensus is
+ * measured among those who voted.
  */
 export const shouldShowConfetti = (
   participants: Readonly<PlayerEstimate>[],
@@ -41,16 +43,12 @@ export const shouldShowConfetti = (
 ): boolean => {
   if (!revealEstimates) return false;
 
-  const players = participants.filter(isPlayer);
-  const estimates = players.map((player) => player.estimate).filter(isNonNull);
+  const estimates = participants
+    .filter(isPlayer)
+    .map((player) => player.estimate)
+    .filter(isNonNull);
 
-  const hasAtLeastTwoPlayers = players.length >= 2;
-  const everyoneHasEstimated = estimates.length === players.length;
-  const uniqueEstimates = new Set(estimates);
-
-  return (
-    hasAtLeastTwoPlayers && everyoneHasEstimated && uniqueEstimates.size === 1
-  );
+  return estimates.length >= 2 && new Set(estimates).size === 1;
 };
 
 export type EstimateTally = { estimate: EstimateOption; count: number };

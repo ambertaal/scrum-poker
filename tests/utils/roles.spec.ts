@@ -63,6 +63,25 @@ describe("roles", () => {
     expect(shouldShowConfetti(players, true)).toBe(true);
   });
 
+  it("shows confetti when only some players estimated and they agree", () => {
+    const players = [
+      ...[1, 2, 3, 4].map((n) => p(n, { estimate: "5" })),
+      ...[5, 6, 7, 8, 9].map((n) => p(n))
+    ];
+    expect(shouldShowConfetti(players, true)).toBe(true);
+    expect(shouldShowConfetti(players, false)).toBe(false);
+  });
+
+  it("no confetti when the given estimates differ", () => {
+    const players = [p(1, { estimate: "5" }), p(2, { estimate: "8" }), p(3)];
+    expect(shouldShowConfetti(players, true)).toBe(false);
+  });
+
+  it("no confetti when only one player estimated", () => {
+    const players = [p(1, { estimate: "5" }), p(2), p(3)];
+    expect(shouldShowConfetti(players, true)).toBe(false);
+  });
+
   it("a room with only spectators never triggers results", () => {
     const players = [p(1, { role: "spectator" }), p(2, { role: "spectator" })];
     expect(shouldShowConfetti(players, true)).toBe(false);
