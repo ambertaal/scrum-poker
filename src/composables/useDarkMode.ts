@@ -1,16 +1,16 @@
-import { useDark, useToggle } from '@vueuse/core';
+import { useDark, useToggle } from "@vueuse/core";
 
 const isDark = useDark({
-  selector: 'html',
-  valueDark: 'dark',
-  valueLight: '',
-})
+  selector: "html",
+  valueDark: "dark",
+  valueLight: ""
+});
 
-const toggleDark = useToggle(isDark)
+const toggleDark = useToggle(isDark);
 
 export const useDarkMode = () => {
   return {
     isDark,
-    toggleDark,
-  }
-}
+    toggleDark
+  };
+};

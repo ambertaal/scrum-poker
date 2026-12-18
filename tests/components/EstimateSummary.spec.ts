@@ -33,9 +33,9 @@ describe("EstimateSummary", () => {
     expect(items[1].classes()).not.toContain("border-[#EC7F31]");
     const badges = wrapper.findAll('[data-testid="estimate-summary-mine"]');
     expect(badges).toHaveLength(1);
-    expect(items[1].find('[data-testid="estimate-summary-mine"]').exists()).toBe(
-      true
-    );
+    expect(
+      items[1].find('[data-testid="estimate-summary-mine"]').exists()
+    ).toBe(true);
     expect(badges[0].classes()).toContain("bg-[#EC7F31]");
     expect(badges[0].attributes("aria-hidden")).toBe("true");
     expect(wrapper.text()).toContain("(your estimate)");
@@ -52,9 +52,11 @@ describe("EstimateSummary", () => {
   test("highest count gets the border, ties included; others transparent", () => {
     const wrapper = mountSummary({ "3": 1, "5": 4, "8": 4 });
     const items = wrapper.findAll('[data-testid="estimate-summary-item"]');
-    expect(items.map((i) => i.classes().includes("border-[#492D7B]"))).toEqual(
-      [true, true, false]
-    );
+    expect(items.map((i) => i.classes().includes("border-[#492D7B]"))).toEqual([
+      true,
+      true,
+      false
+    ]);
     expect(items[0].classes()).toContain("dark:border-white");
     expect(items[2].classes()).toContain("border-transparent");
   });

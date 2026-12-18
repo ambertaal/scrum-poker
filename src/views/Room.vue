@@ -60,7 +60,9 @@ const participants = computed<PlayerEstimate[]>(() =>
 const players = computed(() => getPlayers(participants.value));
 const spectators = computed(() => getSpectators(participants.value));
 
-const me = computed(() => participants.value.find((p) => p.id === userId.value));
+const me = computed(() =>
+  participants.value.find((p) => p.id === userId.value)
+);
 
 /** Role from the database once we're in the room, else the stored preference. */
 const myRole = computed<PlayerRole>(() => me.value?.role ?? storedRole.value);
@@ -219,9 +221,15 @@ watch(
 );
 
 // Confetti logic: show when revealed + all player estimates match
-watch([participants, revealEstimates], ([newParticipants, shouldRevealEstimates]) => {
-  showConfetti.value = shouldShowConfetti(newParticipants, shouldRevealEstimates);
-});
+watch(
+  [participants, revealEstimates],
+  ([newParticipants, shouldRevealEstimates]) => {
+    showConfetti.value = shouldShowConfetti(
+      newParticipants,
+      shouldRevealEstimates
+    );
+  }
+);
 
 // Hide confetti after 4 seconds
 watch(showConfetti, (isConfettiVisible) => {

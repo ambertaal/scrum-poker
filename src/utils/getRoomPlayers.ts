@@ -1,4 +1,9 @@
-import type { UUID, PlayerEstimate, PlayersById, PlayerRole } from "@/types/player";
+import type {
+  UUID,
+  PlayerEstimate,
+  PlayersById,
+  PlayerRole
+} from "@/types/player";
 import { DEFAULT_ROLE, isPlayerRole } from "@/types/player";
 import { isNonNull } from "@/lib/utils";
 
@@ -36,7 +41,7 @@ export const mapRoomPlayers = (
       };
     })
     .filter(isNonNull);
-}
+};
 
 /** Only the participants with role "player". */
 export const getPlayers = (

@@ -7,7 +7,10 @@ import type { PlayerEstimate, PlayerRole } from "@/types/player";
 import { DEFAULT_ROLE } from "@/types/player";
 
 /** Stored player record; `ownerUid` ties it to the anonymous auth user. */
-export type PlayerRecord = PlayerEstimate & { role: PlayerRole; ownerUid?: string };
+export type PlayerRecord = PlayerEstimate & {
+  role: PlayerRole;
+  ownerUid?: string;
+};
 
 export const savePlayer = async (
   userId: UUID,
@@ -32,7 +35,10 @@ export const savePlayer = async (
   return set(dbRef(db, `players/${userId}`), record);
 };
 
-export const setPlayerEstimate = (userId: UUID, estimate: EstimateOption | null): Promise<void> => {
+export const setPlayerEstimate = (
+  userId: UUID,
+  estimate: EstimateOption | null
+): Promise<void> => {
   return set(dbRef(db, `players/${userId}/estimate`), estimate);
 };
 
@@ -40,7 +46,10 @@ export const setPlayerEstimate = (userId: UUID, estimate: EstimateOption | null)
  * Switches role. The estimate is always cleared: a spectator never has one,
  * and a fresh player starts without a selection.
  */
-export const setPlayerRole = (userId: UUID, role: PlayerRole): Promise<void> => {
+export const setPlayerRole = (
+  userId: UUID,
+  role: PlayerRole
+): Promise<void> => {
   localStorage.setItem(ROLE_STORAGE_KEY, role);
 
   return update(dbRef(db, `players/${userId}`), {

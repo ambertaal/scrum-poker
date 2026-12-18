@@ -73,7 +73,9 @@ const handleRemoveClick = async () => {
             <Card
               data-testid="card-front"
               class="absolute inset-0 grid place-items-center rounded-lg border-0 transition-colors [backface-visibility:hidden]"
-              :class="hasEstimated ? 'bg-[#7C5FC0]' : 'bg-[#EDE9F2] dark:bg-white'"
+              :class="
+                hasEstimated ? 'bg-[#7C5FC0]' : 'bg-[#EDE9F2] dark:bg-white'
+              "
             >
               <CardContent
                 class="flex h-full w-full items-center justify-center p-0"
@@ -89,7 +91,9 @@ const handleRemoveClick = async () => {
                 </span>
                 <span v-else class="text-2xl" data-testid="estimated-check">
                   <Check class="size-8 text-white" :stroke-width="3" />
-                  <span class="sr-only">{{ playerName }} has picked a card</span>
+                  <span class="sr-only"
+                    >{{ playerName }} has picked a card</span
+                  >
                 </span>
               </CardContent>
             </Card>

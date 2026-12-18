@@ -26,7 +26,7 @@ export const getEstimateCounts = (
   });
 
   return counts;
-}
+};
 
 /**
  * Confetti should show when:
@@ -35,27 +35,23 @@ export const getEstimateCounts = (
  * - every player has an estimate
  * - all estimates are the same
  */
-export const shouldShowConfetti =(
+export const shouldShowConfetti = (
   participants: Readonly<PlayerEstimate>[],
   revealEstimates: boolean
 ): boolean => {
   if (!revealEstimates) return false;
 
   const players = participants.filter(isPlayer);
-  const estimates = players
-    .map((player) => player.estimate)
-    .filter(isNonNull);
+  const estimates = players.map((player) => player.estimate).filter(isNonNull);
 
   const hasAtLeastTwoPlayers = players.length >= 2;
   const everyoneHasEstimated = estimates.length === players.length;
   const uniqueEstimates = new Set(estimates);
 
   return (
-    hasAtLeastTwoPlayers &&
-    everyoneHasEstimated &&
-    uniqueEstimates.size === 1
+    hasAtLeastTwoPlayers && everyoneHasEstimated && uniqueEstimates.size === 1
   );
-}
+};
 
 export type EstimateTally = { estimate: EstimateOption; count: number };
 

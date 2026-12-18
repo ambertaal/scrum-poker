@@ -7,7 +7,7 @@ import type { EstimateOption } from "@/types/estimates";
 
 // Mock the API call used by handleRemoveClick (prevents real calls if you later test removal)
 vi.mock("@/api/roomService", () => ({
-  removePlayerFromRoom: vi.fn().mockResolvedValue(undefined),
+  removePlayerFromRoom: vi.fn().mockResolvedValue(undefined)
 }));
 
 interface PlayerCardProps {
@@ -30,7 +30,7 @@ describe("PlayerCard component", () => {
     playerName: "Amber",
     estimate: null,
     reveal: false,
-    myName: "SomeoneElse",
+    myName: "SomeoneElse"
   };
 
   const mountPlayerCard = (props: Partial<PlayerCardProps> = {}) => {
@@ -47,9 +47,9 @@ describe("PlayerCard component", () => {
 
           Card: { template: "<div><slot /></div>" },
           CardContent: { template: "<div><slot /></div>" },
-          Button: { template: "<button><slot /></button>" },
-        },
-      },
+          Button: { template: "<button><slot /></button>" }
+        }
+      }
     });
   };
 
@@ -76,7 +76,10 @@ describe("PlayerCard component", () => {
   });
 
   test("estimate is set and reveal is false → shows estimate text in DOM (back)", () => {
-    wrapper = mountPlayerCard({ estimate: "5" as EstimateOption, reveal: false });
+    wrapper = mountPlayerCard({
+      estimate: "5" as EstimateOption,
+      reveal: false
+    });
 
     const backEstimateSpan = wrapper
       .findAll("span")
@@ -87,11 +90,16 @@ describe("PlayerCard component", () => {
   });
 
   test("estimate is set and reveal is true → flip class is applied and estimate is rendered", () => {
-    wrapper = mountPlayerCard({ estimate: "8" as EstimateOption, reveal: true });
+    wrapper = mountPlayerCard({
+      estimate: "8" as EstimateOption,
+      reveal: true
+    });
 
     const flipContainer = wrapper.find('div[class*="transition-transform"]');
     expect(flipContainer.exists()).toBe(true);
-    expect(flipContainer.attributes("class")).toContain("[transform:rotateY(180deg)]");
+    expect(flipContainer.attributes("class")).toContain(
+      "[transform:rotateY(180deg)]"
+    );
 
     const backEstimateSpan = wrapper
       .findAll("span")
@@ -102,7 +110,10 @@ describe("PlayerCard component", () => {
   });
 
   test("estimate is empty string → back renders '-' (because estimate || '-')", () => {
-    wrapper = mountPlayerCard({ estimate: "" as unknown as EstimateOption, reveal: true });
+    wrapper = mountPlayerCard({
+      estimate: "" as unknown as EstimateOption,
+      reveal: true
+    });
 
     const backEstimateSpan = wrapper
       .findAll("span")
@@ -118,7 +129,9 @@ describe("PlayerCard component", () => {
     const front = wrapper.find('[data-testid="card-front"]');
     expect(front.classes()).toContain("bg-[#EDE9F2]");
     expect(front.classes()).not.toContain("bg-[#7C5FC0]");
-    expect(wrapper.find('[data-testid="estimated-check"]').exists()).toBe(false);
+    expect(wrapper.find('[data-testid="estimated-check"]').exists()).toBe(
+      false
+    );
   });
 
   test("has estimated → front is #7C5FC0 and shows a check", () => {

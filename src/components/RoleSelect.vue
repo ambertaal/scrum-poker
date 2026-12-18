@@ -54,10 +54,7 @@ const onKeydown = (event: KeyboardEvent) => {
 
 <template>
   <div class="flex w-full flex-col items-center gap-3">
-    <p
-      :id="labelId"
-      class="text-base font-bold text-[#2A1449] dark:text-white"
-    >
+    <p :id="labelId" class="text-base font-bold text-[#2A1449] dark:text-white">
       How do you want to join?
     </p>
 
