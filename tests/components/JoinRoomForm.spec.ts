@@ -23,10 +23,12 @@ vi.mock("@/stores/player", () => {
 vi.mock("firebase/database", () => {
   return {
     ref: vi.fn((db, path) => ({ db, path })),
-    get: vi.fn(async () => ({
-      exists: () => false,
-      val: () => null
-    }))
+    get: vi.fn(() =>
+      Promise.resolve({
+        exists: () => false,
+        val: () => null
+      })
+    )
   };
 });
 
@@ -58,7 +60,7 @@ describe("JoinRoomForm component", () => {
     expect(wrapper.find("label").text()).toBe("Enter existing room number");
   });
 
-  test("binds the input value to the id prop", async () => {
+  test("binds the input value to the id prop", () => {
     wrapper = mountJoinRoomForm();
 
     const input = wrapper.find("input");

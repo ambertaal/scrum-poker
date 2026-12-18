@@ -18,7 +18,7 @@ describe("DarkModeToggle component", () => {
     expect(wrapper.find('input[type="checkbox"]').exists()).toBe(true);
   });
 
-  test("checkbox reflects isDark state", async () => {
+  test("checkbox reflects isDark state", () => {
     wrapper = mountDarkModeToggle();
     const input = wrapper.find('input[type="checkbox"]');
     expect((input.element as HTMLInputElement).checked).toBe(false);
