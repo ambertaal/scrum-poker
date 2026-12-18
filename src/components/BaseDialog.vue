@@ -17,7 +17,7 @@ import { Label } from "@/components/ui/label";
 import RoleSelect from "@/components/RoleSelect.vue";
 import type { PlayerRole } from "@/types/player";
 
-type DialogVariant = "nameDialog" | "deleteDialog" | "shareDialog";
+type DialogVariant = "nameDialog" | "shareDialog";
 
 const {
   title,

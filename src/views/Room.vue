@@ -8,6 +8,8 @@ import { storeToRefs } from "pinia";
 import PageLayout from "@/layouts/PageLayout.vue";
 import ConfettiCanvas from "@/components/ConfettiCanvas.vue";
 import BaseDialog from "@/components/BaseDialog.vue";
+import RoomActionsMenu from "@/components/RoomActionsMenu.vue";
+import DeleteRoomDialog from "@/components/DeleteRoomDialog.vue";
 import RoleMenu from "@/components/RoleMenu.vue";
 import SpectatorList from "@/components/SpectatorList.vue";
 import SpectatorPanel from "@/components/SpectatorPanel.vue";
@@ -34,7 +36,7 @@ import {
 import { joinedAsPlayerMessage } from "@/components/data/roles";
 
 import { Button } from "@/components/ui/button";
-import { Check, Share2, Trash2 } from "@lucide/vue";
+import { Check } from "@lucide/vue";
 
 const playerStore = usePlayerStore();
 const { userId, username, role: storedRole } = storeToRefs(playerStore);
@@ -170,33 +172,11 @@ const myChoice = computed<EstimateOption | null>(
   () => me.value?.estimate ?? null
 );
 
-// Delete dialog logic
-const handleDelete = () => {
-  showDeleteDialog.value = false;
-  confirmDelete();
-};
-
+// Delete room (after confirmation in DeleteRoomDialog)
 const confirmDelete = async () => {
   await deleteRoom(roomId);
   showDeleteDialog.value = false;
   router.push({ name: "home" });
-};
-
-const handleCancel = () => {
-  showDeleteDialog.value = false;
-};
-
-const onClickDelete = () => {
-  showDeleteDialog.value = true;
-};
-
-// Handle Share button click
-const onClickShare = () => {
-  showShareDialog.value = true;
-};
-
-const handleShareDone = () => {
-  showShareDialog.value = false;
 };
 
 // Keep the stored preference in sync when the role changes elsewhere (other tab)
@@ -306,30 +286,14 @@ onBeforeUnmount(() => {
           </p>
         </div>
 
-        <header class="text-h6 pt-6">
+        <!-- Extra top space on mobile keeps the Christmas lights clear of the room button -->
+        <header class="text-h6 pt-6 max-sm:pt-10">
           <div class="text-center">
-            <h3 class="text-[32px]! text-[#492D7B]! uppercase dark:text-white!">
-              Room: {{ roomId }}
-            </h3>
-            <Button variant="link" @click="onClickShare">
-              <Share2
-                class="h-5 w-5 text-[#492D7B] dark:text-white"
-                aria-hidden="true"
-              />
-              <span class="text-lg! text-[#492D7B] dark:text-white"
-                >Share room</span
-              >
-            </Button>
-
-            <Button variant="link" @click="onClickDelete">
-              <Trash2
-                class="h-5 w-5 text-[#492D7B] dark:text-white"
-                aria-hidden="true"
-              />
-              <span class="text-lg! text-[#492D7B] dark:text-white"
-                >Delete room</span
-              >
-            </Button>
+            <RoomActionsMenu
+              :room-id="roomId"
+              @share="showShareDialog = true"
+              @delete="showDeleteDialog = true"
+            />
           </div>
 
           <SpectatorList
@@ -421,17 +385,6 @@ onBeforeUnmount(() => {
       />
 
       <BaseDialog
-        v-model="showDeleteDialog"
-        title="Delete room"
-        message="Are you sure you want to delete the room of all participants?"
-        cancel-text="Cancel"
-        confirm-text="Delete room"
-        variant="deleteDialog"
-        @cancel="handleCancel"
-        @submit="handleDelete"
-      />
-
-      <BaseDialog
         v-model="showShareDialog"
         :room-id="roomId"
         title="Share room"
@@ -439,7 +392,13 @@ onBeforeUnmount(() => {
         confirm-text="Done"
         hide-cancel
         variant="shareDialog"
-        @submit="handleShareDone"
+        @submit="showShareDialog = false"
+      />
+
+      <DeleteRoomDialog
+        v-model="showDeleteDialog"
+        :room-id="roomId"
+        @confirm="confirmDelete"
       />
     </PageLayout>
   </div>
