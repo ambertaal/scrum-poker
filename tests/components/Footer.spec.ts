@@ -47,15 +47,16 @@ describe("Footer.vue (Tailwind version)", () => {
     expect(sectionCls).toContain("bg-[");
 
     // container
-    const container = wrapper.find("div.mx-auto.max-w-screen-xl.px-4");
+    const container = wrapper.find("div.mx-auto.max-w-screen-xl");
     expect(container.exists()).toBe(true);
+    const containerCls = container.attributes("class") ?? "";
+    expect(containerCls).toContain("px-5");
+    expect(containerCls).toContain("md:px-4");
 
-    // grid with two columns on md+
-    const grid = wrapper.find("div.grid");
-    expect(grid.exists()).toBe(true);
-    const gridCls = grid.attributes("class") ?? "";
-    expect(gridCls).toContain("gap-6");
-    expect(gridCls).toContain("md:grid-cols-2");
+    // stacked on mobile, row on md+
+    const top = wrapper.find("div.flex.flex-col.md\\:flex-row");
+    expect(top.exists()).toBe(true);
+    expect(top.attributes("class") ?? "").toContain("md:items-start");
 
     // divider line
     const divider = wrapper.find("div.my-6.h-px.w-full");
@@ -63,9 +64,7 @@ describe("Footer.vue (Tailwind version)", () => {
     expect(divider.attributes("class") ?? "").toContain("bg-white/50");
 
     // bottom bar with flex layout
-    const bottomBar = wrapper.find(
-      "div.mt-4.flex.items-center.justify-between"
-    );
+    const bottomBar = wrapper.find("div.mt-4.flex.items-center");
     expect(bottomBar.exists()).toBe(true);
     const bottomCls = bottomBar.attributes("class") ?? "";
     expect(bottomCls).toContain("text-xs");
@@ -84,6 +83,34 @@ describe("Footer.vue (Tailwind version)", () => {
     const text = wrapper.text();
     expect(text).toContain(`© ${year}`);
     expect(text).toContain("Planning Poker");
-    expect(text).toContain("All rights reserved.");
+    expect(text).not.toContain("All rights reserved.");
+    expect(text).not.toContain("Made by");
+  });
+
+  test("renders Contact heading as h2", () => {
+    wrapper = mountFooter();
+    const heading = wrapper.find('[data-test="footer-contact"] h2');
+    expect(heading.exists()).toBe(true);
+    expect(heading.text()).toBe("Contact");
+  });
+
+  test("renders GitHub and LinkedIn icon links opening in a new tab", () => {
+    wrapper = mountFooter();
+    const links = wrapper.findAll('[data-test="footer-contact"] a');
+    expect(links).toHaveLength(2);
+
+    const [github, linkedin] = links;
+    expect(github.attributes("href")).toBe("https://github.com/ambertaal/");
+    expect(github.text()).toBe("github.com/ambertaal");
+    expect(linkedin.attributes("href")).toBe(
+      "https://www.linkedin.com/in/ambertaal/"
+    );
+    expect(linkedin.text()).toBe("linkedin.com/in/ambertaal/");
+
+    for (const link of links) {
+      expect(link.attributes("target")).toBe("_blank");
+      expect(link.attributes("rel")).toBe("noopener noreferrer");
+      expect(link.find("svg").attributes("aria-hidden")).toBe("true");
+    }
   });
 });

@@ -2,7 +2,9 @@ interface TextType {
   logoAlt: string;
   brandName: string;
   tagline: string;
-  copyrightSuffix: string;
+  contactHeading: string;
+  githubLabel: string;
+  linkedinLabel: string;
 }
 
 export const text = {
@@ -10,5 +12,7 @@ export const text = {
   brandName: "Planning Poker",
   tagline:
     "Lightweight, real-time Scrum Poker to keep your planning fast and focused.",
-  copyrightSuffix: "Planning Poker. All rights reserved."
+  contactHeading: "Contact",
+  githubLabel: "github.com/ambertaal",
+  linkedinLabel: "linkedin.com/in/ambertaal/"
 } as const satisfies TextType;
