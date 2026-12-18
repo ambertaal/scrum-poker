@@ -131,7 +131,7 @@ const cancelName = () => {
   showNameDialog.value = false;
 };
 
-const castEstimate = async (estimate: EstimateOption) => {
+const castEstimate = async (estimate: EstimateOption | null) => {
   // Check if user is in room first, only prompt for name if not
   if (!isInRoom.value) {
     openNameDialog();

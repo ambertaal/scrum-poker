@@ -18,16 +18,23 @@ const { options, myChoice } = defineProps<{
   myChoice?: EstimateOption | null;
 }>();
 
-const emit = defineEmits<(event: "select", value: EstimateOption) => void>();
+// `null` means the player withdrew their estimate by clicking the selected card again
+const emit =
+  defineEmits<(event: "select", value: EstimateOption | null) => void>();
 
 // Alert state
 const showAlert = ref(false);
+const alertMessage = ref("");
 let alertTimeout: ReturnType<typeof setTimeout> | null = null;
 
 const handleClick = (option: EstimateOption) => {
-  emit("select", option);
+  const isDeselect = myChoice === option;
+  emit("select", isDeselect ? null : option);
 
   // show the alert
+  alertMessage.value = isDeselect
+    ? "Your estimation has been removed."
+    : "Your estimation has been submitted.";
   showAlert.value = true;
 
   // reset timer if user clicks multiple times quickly
@@ -74,11 +81,12 @@ const arrow = computed(() => (isMobile.value ? "👇" : "👉"));
                   <Button
                     variant="outline"
                     :aria-label="`Select ${option}`"
+                    :aria-pressed="myChoice === option"
                     @click="handleClick(option)"
                     :class="
                       myChoice === option
                         ? '-translate-y-1.5 bg-gray-700! text-white'
-                        : 'bg-[#EDE9F2]! text-[#492D7B]! dark:bg-white! dark:text-[#2A1449]'
+                        : 'dark:border-input border-[#D5CCE3] bg-[#EDE9F2]! text-[#492D7B]! shadow-sm dark:bg-white! dark:text-[#2A1449] dark:shadow-xs'
                     "
                     class="h-20 w-16 transform text-lg font-semibold transition duration-200 select-none hover:-translate-y-1"
                   >
@@ -92,7 +100,11 @@ const arrow = computed(() => (isMobile.value ? "👇" : "👉"));
                     :side-offset="5"
                     class="data-[state=delayed-open]:data-[side=top]:animate-slideDownAndFade data-[state=delayed-open]:data-[side=right]:animate-slideLeftAndFade data-[state=delayed-open]:data-[side=left]:animate-slideRightAndFade data-[state=delayed-open]:data-[side=bottom]:animate-slideUpAndFade rounded-md border bg-[#c7c7c8] px-3 py-2 text-sm leading-snug whitespace-normal shadow-sm will-change-[transform,opacity] select-none dark:text-[#492D7B]"
                   >
-                    Click to pick your estimate
+                    {{
+                      myChoice === option
+                        ? "Click again to remove your estimate"
+                        : "Click to pick your estimate"
+                    }}
                     <TooltipArrow
                       class="fill-[#c7c7c8] stroke-gray-200"
                       :width="12"
@@ -115,7 +127,7 @@ const arrow = computed(() => (isMobile.value ? "👇" : "👉"));
       class="w-full max-w-3xs rounded-lg border-green-300 bg-green-100 text-green-900 shadow-md"
     >
       <AlertDescription class="text-sm dark:text-[#492D7B]">
-        Your estimation has been submitted.
+        {{ alertMessage }}
       </AlertDescription>
     </Alert>
   </div>

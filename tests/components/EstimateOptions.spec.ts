@@ -53,4 +53,22 @@ describe("EstimateOptions", () => {
     expect(wrapper.emitted("select")).toBeTruthy();
     expect(wrapper.emitted("select")![0]).toEqual(["?"]);
   });
+
+  test("emits null when the selected option is clicked again", async () => {
+    wrapper = mountEstimateOptions({ myChoice: "8" });
+    const eightButton = wrapper
+      .findAll("button")
+      .find((b) => b.text() === "8")!;
+    await eightButton.trigger("click");
+
+    expect(wrapper.emitted("select")![0]).toEqual([null]);
+  });
+
+  test("emits the new option when a different option is clicked", async () => {
+    wrapper = mountEstimateOptions({ myChoice: "8" });
+    const fiveButton = wrapper.findAll("button").find((b) => b.text() === "5")!;
+    await fiveButton.trigger("click");
+
+    expect(wrapper.emitted("select")![0]).toEqual(["5"]);
+  });
 });
